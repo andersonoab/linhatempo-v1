@@ -186,6 +186,14 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
   .cal-cell.dragover{background:var(--lightblue)}
   .cal-daynum{font-size:11px;font-weight:500;color:var(--text2);align-self:flex-end}
   .cal-cell.today .cal-daynum{color:var(--blue)}
+  .cal-day-head{display:flex;align-items:center;justify-content:space-between;gap:3px}
+  .cal-day-head .cal-daynum{margin-left:auto;align-self:center}
+  .cal-move-day{font:inherit;font-size:10px;line-height:1.2;padding:1px 4px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    border:1px solid transparent;border-radius:4px;color:var(--navy);background:var(--lightblue);cursor:grab}
+  .cal-move-day:hover,.cal-move-day:focus-visible{border-color:var(--blue)}
+  .cal-cell.moving-day .chip{opacity:.45}
+  .cal-move-dialog{padding:0;border:none;margin:auto;width:min(360px,95vw)}
+  .cal-move-dialog::backdrop{background:rgba(0,0,0,.4)}
   .chip{font-size:10.5px;color:#fff;background:var(--blue);border-radius:4px;padding:3px 6px;cursor:grab;
     line-height:1.25;display:flex;align-items:center;gap:4px;position:relative;max-width:100%;overflow:hidden}
   .chip.light{color:#003C64}.chip.dragging{opacity:.45}
@@ -262,7 +270,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
   @keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.6}}
 
   @media(max-width:1000px){.kpi-strip{grid-template-columns:repeat(2,1fr)}.kb-grid{grid-template-columns:1fr}.module-body{grid-template-columns:1fr}}
-  @media print{nav.tabs,.toolbar,.lang-switch,.btn,.month-nav button,#toast{display:none!important}
+  @media print{nav.tabs,.toolbar,.lang-switch,.btn,.month-nav button,.cal-move-day,#toast{display:none!important}
     body{background:#fff}.module.collapsed .module-body,.module.collapsed .module-mini{display:grid!important}}
 
   .rh-controls{margin:12px 26px 0;padding:12px;background:#fff;border:1px solid var(--border);border-left:4px solid var(--blue);border-radius:6px}
@@ -567,6 +575,7 @@ const I18N={
     lb_date:'Data (início)',lb_datefim:'Prazo (fim) — opcional',lb_cstat:'Status do caso',lb_resp:'Responsável',lb_obs:'Observações',lb_cor:'Cor (paleta Sonova)',lb_recor:'Recorrente mensal (aparece todo mês neste dia)',recor_leg:'Recorrente mensal',lb_mostrarcal:'Mostrar no calendário',hide_cal:'Ocultar do calendário',restore_cal:'Mostrar no calendário',hidden_toast:'Ocultado do calendário',shown_toast:'Exibido no calendário',show_hidden:'Mostrar ocultos',hide_hidden:'Ocultar ocultos',
     cm_save:'Salvar',cm_cancel:'Cancelar',cm_del:'Excluir caso',cm_free:'(livre / sem processo)',
     bulk_title:'Transferir casos em lote',lb_bulk_dest:'Mover para o dia',lb_bulk_filter:'Filtrar por status',bulk_selvis:'Selecionar visíveis',bulk_clear:'Limpar seleção',bulk_move:'Transferir',bulk_cancel:'Cancelar',bulk_none:'Nenhum caso selecionado.',
+    cal_move_day:'Mover {n}',cal_move_title:'Mover as atividades visíveis do dia {d} ({n})',cal_move_tip:'Arraste para outro dia ou clique para escolher a data.',
     kb_pend:'Pendente',kb_and:'Em andamento',kb_done:'Concluído',kb_gototl:'Linha do tempo →',tl_nodate:'Caso sem data definida.',
     dow:['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'],
     saved:'Salvo automaticamente',added_proc:'Processo adicionado',added_case:'Caso adicionado',deleted:'Excluído',
@@ -604,6 +613,7 @@ const I18N={
     lb_date:'Date (start)',lb_datefim:'Due (end) — optional',lb_cstat:'Case status',lb_resp:'Owner',lb_obs:'Notes',lb_cor:'Color (Sonova palette)',lb_recor:'Monthly recurring (shows every month on this day)',recor_leg:'Monthly recurring',lb_mostrarcal:'Show on calendar',hide_cal:'Hide from calendar',restore_cal:'Show on calendar',hidden_toast:'Hidden from calendar',shown_toast:'Shown on calendar',show_hidden:'Show hidden',hide_hidden:'Hide hidden',
     cm_save:'Save',cm_cancel:'Cancel',cm_del:'Delete case',cm_free:'(free / no process)',
     bulk_title:'Bulk transfer cases',lb_bulk_dest:'Move to day',lb_bulk_filter:'Filter by status',bulk_selvis:'Select visible',bulk_clear:'Clear',bulk_move:'Transfer',bulk_cancel:'Cancel',bulk_none:'No case selected.',
+    cal_move_day:'Move {n}',cal_move_title:'Move visible activities from day {d} ({n})',cal_move_tip:'Drag to another day or click to choose a date.',
     kb_pend:'Pending',kb_and:'In progress',kb_done:'Done',kb_gototl:'Timeline →',tl_nodate:'Case has no date set.',
     dow:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],
     saved:'Saved automatically',added_proc:'Process added',added_case:'Case added',deleted:'Deleted',
@@ -641,6 +651,7 @@ const I18N={
     lb_date:'Fecha (inicio)',lb_datefim:'Vencimiento (fin) — opcional',lb_cstat:'Estado del caso',lb_resp:'Responsable',lb_obs:'Observaciones',lb_cor:'Color (paleta Sonova)',lb_recor:'Recurrente mensual (aparece cada mes en este día)',recor_leg:'Recurrente mensual',lb_mostrarcal:'Mostrar en el calendario',hide_cal:'Ocultar del calendario',restore_cal:'Mostrar en el calendario',hidden_toast:'Ocultado del calendario',shown_toast:'Mostrado en el calendario',show_hidden:'Mostrar ocultos',hide_hidden:'Ocultar ocultos',
     cm_save:'Guardar',cm_cancel:'Cancelar',cm_del:'Eliminar caso',cm_free:'(libre / sin proceso)',
     bulk_title:'Transferir casos en lote',lb_bulk_dest:'Mover al día',lb_bulk_filter:'Filtrar por estado',bulk_selvis:'Seleccionar visibles',bulk_clear:'Limpiar',bulk_move:'Transferir',bulk_cancel:'Cancelar',bulk_none:'Ningún caso seleccionado.',
+    cal_move_day:'Mover {n}',cal_move_title:'Mover las actividades visibles del día {d} ({n})',cal_move_tip:'Arrastra a otro día o haz clic para elegir la fecha.',
     kb_pend:'Pendiente',kb_and:'En curso',kb_done:'Concluido',kb_gototl:'Línea de tiempo →',tl_nodate:'Caso sin fecha definida.',
     dow:['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'],
     saved:'Guardado automáticamente',added_proc:'Proceso agregado',added_case:'Caso agregado',deleted:'Eliminado',
@@ -687,10 +698,11 @@ function warnNoStorage(){STORAGE_OK=false;if(_warnedStorage)return;_warnedStorag
   el.style.maxWidth='680px';el.style.background='#8C321E';el.classList.add('show');
   clearTimeout(el._t);el._t=setTimeout(()=>{el.classList.remove('show');el.style.background='';el.style.maxWidth='';},7000);}
 function persist(){
-  try{const p=JSON.stringify(state);localStorage.setItem(LS_MAIN,p);localStorage.setItem(LS_BKP,p);STORAGE_OK=true;}
+  try{const p=JSON.stringify(state);localStorage.setItem(LS_MAIN,p);localStorage.setItem(LS_BKP,p);STORAGE_OK=true;return true;}
   catch(e){
     if(e&&(e.name==='QuotaExceededError'||e.code===22)){toast(t('quota'));}
     else{warnNoStorage();}
+    return false;
   }
 }
 function loadState(){
@@ -1003,24 +1015,88 @@ function renderCalendario(app){
   const grid=document.createElement('div');grid.className='cal-grid';
   t('dow').forEach(d=>{const h=document.createElement('div');h.className='cal-dow';h.textContent=d;grid.appendChild(h);});
   const first=new Date(curYear,curMonth,1).getDay(),dim=new Date(curYear,curMonth+1,0).getDate();
+  const visibleByDate=new Map();
+  const dayDragType='application/x-sonova-calendar-day';
+  function moveDay(from,to){
+    if(from===to)return;
+    const cases=visibleByDate.get(from);
+    if(!cases)return;
+    let count=0;
+    for(const c of cases){
+      if(rescheduleCase(c,to))count++;
+    }
+    if(!count)return;
+    const saved=persist();
+    render();
+    if(saved)toast(count+' '+t('moved'));
+  }
   for(let i=0;i<first;i++){const e=document.createElement('div');e.className='cal-cell empty';grid.appendChild(e);}
   for(let d=1;d<=dim;d++){
     const dateStr=ymd(curYear,curMonth,d),wd=new Date(curYear,curMonth,d).getDay();
     const cell=document.createElement('div');
     cell.className='cal-cell'+(wd===6?' sat':'')+(wd===0?' sun':'')+(dateStr===todayYMD()?' today':'');
-    cell.innerHTML='<span class="cal-daynum">'+d+'</span>';
-    // casos de data unica neste dia (respeitando ocultacao no calendario)
-    state.cases.filter(c=>!c.recorrente&&c.date===dateStr&&passCase(c)&&(showHiddenCal||!c.noCal)).forEach(c=>cell.appendChild(buildChip(c)));
-    // casos recorrentes mensais: aparecem todo mes no mesmo dia-do-mes
-    state.cases.filter(c=>c.recorrente&&passCase(c)&&recurDayInMonth(c,curYear,curMonth)===d&&(showHiddenCal||!c.noCal)).forEach(c=>cell.appendChild(buildChip(c)));
+    cell.dataset.calDate=dateStr;
+    const dayHead=document.createElement('div');dayHead.className='cal-day-head';
+    dayHead.innerHTML='<span class="cal-daynum">'+d+'</span>';
+    cell.appendChild(dayHead);
+    const visible=casesOnDay(curYear,curMonth,d).filter(c=>showHiddenCal||!c.noCal);
+    if(visible.length){
+      visibleByDate.set(dateStr,visible);
+      const move=document.createElement('button');
+      move.type='button';move.className='cal-move-day';move.draggable=true;
+      const count=visible.length;
+      const title=t('cal_move_title').replace('{d}',d).replace('{n}',count);
+      move.textContent=t('cal_move_day').replace('{n}',count);
+      move.title=title+'. '+t('cal_move_tip');
+      move.setAttribute('aria-label',title);
+      move.addEventListener('click',()=>chooseCalendarMoveDate(title,dateStr,dim,moveDay));
+      move.addEventListener('dragstart',e=>{
+        e.dataTransfer.setData(dayDragType,dateStr);
+        e.dataTransfer.effectAllowed='move';
+        cell.classList.add('moving-day');
+      });
+      move.addEventListener('dragend',()=>cell.classList.remove('moving-day'));
+      dayHead.prepend(move);
+    }
+    visible.forEach(c=>cell.appendChild(buildChip(c)));
     const add=document.createElement('div');add.className='cal-add';add.textContent='+';
     add.addEventListener('click',()=>openCaseModal(null,{date:dateStr}));cell.appendChild(add);
     cell.addEventListener('dragover',e=>{e.preventDefault();cell.classList.add('dragover');});
     cell.addEventListener('dragleave',()=>cell.classList.remove('dragover'));
-    cell.addEventListener('drop',e=>{e.preventDefault();cell.classList.remove('dragover');const id=e.dataTransfer.getData('text/id');moveCaseToDate(id,dateStr);});
+    cell.addEventListener('drop',e=>{
+      e.preventDefault();
+      cell.classList.remove('dragover');
+      const from=e.dataTransfer.getData(dayDragType);
+      if(from)moveDay(from,dateStr);
+      else moveCaseToDate(e.dataTransfer.getData('text/id'),dateStr);
+    });
     grid.appendChild(cell);
   }
   app.appendChild(grid);
+}
+function chooseCalendarMoveDate(title,from,days,moveDay){
+  const dialog=document.createElement('dialog');
+  dialog.className='modal cal-move-dialog';
+  dialog.setAttribute('aria-labelledby','calMoveTitle');
+  dialog.innerHTML='<form method="dialog"><div class="modal-head" id="calMoveTitle">'+esc(title)+'</div>'+
+    '<div class="modal-body"><div class="fld"><label for="calMoveDate">'+esc(t('lb_bulk_dest'))+'</label>'+
+    '<select id="calMoveDate" autofocus required></select></div></div>'+
+    '<div class="modal-foot"><button type="button" class="btn ghost">'+esc(t('bulk_cancel'))+'</button>'+
+    '<button class="btn" value="move">'+esc(t('bulk_move'))+'</button></div></form>';
+  const select=dialog.querySelector('select');
+  select.add(new Option(monthLabel(curYear,curMonth),'',true,true));
+  select.options[0].disabled=true;
+  for(let day=1;day<=days;day++){
+    const date=ymd(curYear,curMonth,day);
+    if(date!==from)select.add(new Option(day+' ('+t('dow')[parseYMD(date).getDay()]+')',date));
+  }
+  dialog.querySelector('button[type="button"]').onclick=()=>dialog.close();
+  dialog.addEventListener('close',()=>{
+    dialog.remove();
+    if(dialog.returnValue==='move'&&select.value)moveDay(from,select.value);
+  },{once:true});
+  document.body.appendChild(dialog);
+  dialog.showModal();
 }
 function buildChip(c){
   const hex=caseColor(c);const chip=document.createElement('div');
@@ -1270,10 +1346,13 @@ function deleteCase(){if(document.getElementById('caseModalBg')._rh){rhDeleteCas
 function closeCaseModal(){document.getElementById('caseModalBg').classList.remove('show');editingCaseId=null;}
 
 /* ===================== MOVES ===================== */
-function moveCaseToDate(id,dateStr){const c=state.cases.find(x=>x.id===id);if(!c||c.date===dateStr)return;
+function rescheduleCase(c,dateStr){if(c.date===dateStr)return false;
   const from=c.date;c.date=dateStr;
   if(c.dateFim&&parseYMD(c.dateFim)<parseYMD(dateStr))c.dateFim='';
   c.obs=((c.obs||'')+(c.obs?' ':'')+'['+from+'→'+dateStr+']').trim();
+  return true;
+}
+function moveCaseToDate(id,dateStr){const c=state.cases.find(x=>x.id===id);if(!c||!rescheduleCase(c,dateStr))return;
   persist();render();toast(t('saved'));}
 function setCaseStatus(id,st){const c=state.cases.find(x=>x.id===id);if(!c||c.status===st)return;c.status=st;persist();render();toast(t('saved'));}
 
